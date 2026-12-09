@@ -1,6 +1,26 @@
 {
   "items": [
     {
+      "title": "孤独摇滚！",
+      "type": "番剧",
+      "status": "推荐",
+      "rating": 5,
+      "year": "2022",
+      "cover": "/uploads/anime/bocchi.webp",
+      "comment": "社恐少女也能在舞台上闪耀！结束乐队的青春与神级演出创意百看不厌。",
+      "link": "https://bgm.tv/subject/328609"
+    },
+    {
+      "title": "轻音少女",
+      "type": "番剧",
+      "status": "推荐",
+      "rating": 5,
+      "year": "2009",
+      "cover": "/uploads/anime/kon.webp",
+      "comment": "放学后茶会与音乐室的午后阳光，京阿尼最温暖治愈的校园乐队传说。",
+      "link": "https://bgm.tv/subject/1424"
+    },
+    {
       "title": "葬送的芙莉莲",
       "type": "番剧",
       "status": "推荐",
@@ -41,16 +61,6 @@
       "link": "https://www.bilibili.com/bangumi/play/ss1057"
     },
     {
-      "title": "夏目友人帐 第七季",
-      "type": "番剧",
-      "status": "推荐",
-      "rating": 5,
-      "year": "2024",
-      "cover": "/uploads/anime/natsume.webp",
-      "comment": "只要还能再见到夏目与猫咪老师，就依然能被这份温柔治愈。",
-      "link": "https://www.bilibili.com/bangumi/play/ss48811"
-    },
-    {
       "title": "魔女之旅",
       "type": "番剧",
       "status": "在追",
@@ -69,26 +79,6 @@
       "cover": "/uploads/anime/kaoruhana.webp",
       "comment": "温柔真诚的纯爱校园故事，蛋糕店里的相遇甜度与细腻度拉满。",
       "link": "https://www.bilibili.com/bangumi/play/ss102173"
-    },
-    {
-      "title": "正相反的你与我",
-      "type": "番剧",
-      "status": "在追",
-      "rating": 5,
-      "year": "2026",
-      "cover": "/uploads/anime/seihantai.webp",
-      "comment": "元气女生与安静男生互相理解的青春恋爱喜剧，轻松又舒服。",
-      "link": "https://www.bilibili.com/bangumi/play/ss129142"
-    },
-    {
-      "title": "时光代理人 第三季",
-      "type": "番剧",
-      "status": "在追",
-      "rating": 5,
-      "year": "2025",
-      "cover": "/uploads/anime/linkclick.webp",
-      "comment": "时光照相馆的新篇章，悬疑氛围与反转节奏依旧在线。",
-      "link": "https://www.bilibili.com/bangumi/play/ss105212"
     },
     {
       "title": "凡人修仙传",
