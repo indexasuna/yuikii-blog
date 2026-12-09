@@ -1,0 +1,125 @@
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: posts
+    label: 博客文章
+    type: collection
+    path: src/content/posts
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, published, category, draft]
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+      - name: published
+        label: 发布日期
+        type: date
+        required: true
+      - name: description
+        label: 摘要简介
+        type: string
+      - name: category
+        label: 分类
+        type: string
+        default: 随笔
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+      - name: image
+        label: 封面图（可选）
+        type: image
+      - name: draft
+        label: 设为草稿（不公开）
+        type: boolean
+        default: false
+      - name: body
+        label: 正文内容
+        type: rich-text
+
+  - name: anime
+    label: 追番与书影音
+    type: file
+    path: src/data/anime.json
+    fields:
+      - name: items
+        label: 作品列表
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: 作品名称
+            type: string
+            required: true
+          - name: type
+            label: 类型
+            type: select
+            options:
+              values: [番剧, 电影, 书籍, 音乐]
+            default: 番剧
+          - name: status
+            label: 状态
+            type: select
+            options:
+              values: [在追, 推荐, 已看]
+            default: 推荐
+          - name: rating
+            label: 评分（1-5）
+            type: number
+            options:
+              min: 1
+              max: 5
+            default: 5
+          - name: year
+            label: 年份
+            type: string
+          - name: cover
+            label: 封面图（可上传或选择图片）
+            type: image
+          - name: comment
+            label: 一句话短评
+            type: text
+          - name: link
+            label: 详情链接（B站 / Bangumi）
+            type: string
+
+  - name: friends
+    label: 友情链接
+    type: file
+    path: src/data/friends.json
+    fields:
+      - name: items
+        label: 友链列表
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: 站点名称
+            type: string
+            required: true
+          - name: desc
+            label: 站点简介
+            type: string
+          - name: url
+            label: 站点链接
+            type: string
+            required: true
+          - name: avatar
+            label: 头像图片链接（可选）
+            type: string
+          - name: tag
+            label: 标签（可选）
+            type: string
+
+  - name: about
+    label: 关于我页面
+    type: file
+    path: src/content/spec/about.md
+    fields:
+      - name: body
+        label: 页面内容
+        type: rich-text

@@ -1,0 +1,104 @@
+{
+  "items": [
+    {
+      "title": "葬送的芙莉莲",
+      "type": "番剧",
+      "status": "推荐",
+      "rating": 5,
+      "year": "2023",
+      "cover": "/uploads/anime/frieren.webp",
+      "comment": "关于时间、记忆与同行者的温柔史诗，配乐与画面都极具治愈感。",
+      "link": "https://www.bilibili.com/bangumi/play/ss102261"
+    },
+    {
+      "title": "吹响吧！上低音号 第三季",
+      "type": "番剧",
+      "status": "推荐",
+      "rating": 5,
+      "year": "2024",
+      "cover": "/uploads/anime/euphonium.webp",
+      "comment": "北宇治吹奏乐部最后的夏天，京阿尼细腻的青春群像与极致演出。",
+      "link": "https://www.bilibili.com/bangumi/play/ss47561"
+    },
+    {
+      "title": "日常",
+      "type": "番剧",
+      "status": "推荐",
+      "rating": 5,
+      "year": "2011",
+      "cover": "/uploads/anime/nichijou.webp",
+      "comment": "京阿尼无厘头电波日常天花板，每一集都是脑洞与作画燃烧的快乐源泉。",
+      "link": "https://www.bilibili.com/bangumi/play/ss844"
+    },
+    {
+      "title": "凉宫春日的忧郁",
+      "type": "番剧",
+      "status": "推荐",
+      "rating": 5,
+      "year": "2009",
+      "cover": "/uploads/anime/haruhi.webp",
+      "comment": "“我对普通的人类没有兴趣！”永不过时的 SOS 团非日常校园经典。",
+      "link": "https://www.bilibili.com/bangumi/play/ss1057"
+    },
+    {
+      "title": "夏目友人帐 第七季",
+      "type": "番剧",
+      "status": "推荐",
+      "rating": 5,
+      "year": "2024",
+      "cover": "/uploads/anime/natsume.webp",
+      "comment": "只要还能再见到夏目与猫咪老师，就依然能被这份温柔治愈。",
+      "link": "https://www.bilibili.com/bangumi/play/ss48811"
+    },
+    {
+      "title": "魔女之旅",
+      "type": "番剧",
+      "status": "在追",
+      "rating": 5,
+      "year": "2020",
+      "cover": "/uploads/anime/elaina.webp",
+      "comment": "跟着灰之魔女伊蕾娜自由漫步世界，在童话与现实交错的故事中旅途不止。",
+      "link": "https://www.bilibili.com/bangumi/play/ss34412"
+    },
+    {
+      "title": "薰香花朵凛然绽放",
+      "type": "番剧",
+      "status": "在追",
+      "rating": 5,
+      "year": "2025",
+      "cover": "/uploads/anime/kaoruhana.webp",
+      "comment": "温柔真诚的纯爱校园故事，蛋糕店里的相遇甜度与细腻度拉满。",
+      "link": "https://www.bilibili.com/bangumi/play/ss102173"
+    },
+    {
+      "title": "正相反的你与我",
+      "type": "番剧",
+      "status": "在追",
+      "rating": 5,
+      "year": "2026",
+      "cover": "/uploads/anime/seihantai.webp",
+      "comment": "元气女生与安静男生互相理解的青春恋爱喜剧，轻松又舒服。",
+      "link": "https://www.bilibili.com/bangumi/play/ss129142"
+    },
+    {
+      "title": "时光代理人 第三季",
+      "type": "番剧",
+      "status": "在追",
+      "rating": 5,
+      "year": "2025",
+      "cover": "/uploads/anime/linkclick.webp",
+      "comment": "时光照相馆的新篇章，悬疑氛围与反转节奏依旧在线。",
+      "link": "https://www.bilibili.com/bangumi/play/ss105212"
+    },
+    {
+      "title": "凡人修仙传",
+      "type": "番剧",
+      "status": "在追",
+      "rating": 5,
+      "year": "2020",
+      "cover": "/uploads/anime/fanren.webp",
+      "comment": "稳健韩立步步为营的漫长仙途，追了 200 多话的国创长青佳作。",
+      "link": "https://www.bilibili.com/bangumi/play/ss28747"
+    }
+  ]
+}

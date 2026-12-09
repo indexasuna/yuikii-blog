@@ -9,7 +9,7 @@ const statusStyle: Record<string, string> = {
 	推荐: "bg-pink-500/15 text-pink-600 dark:text-pink-300",
 };
 
-const statuses = ["全部", "在追", "推荐", "已看"] as const;
+const statuses = ["全部", "推荐", "在追", "已看"] as const;
 ---
 
 <MainGridLayout title="追番与书影音" description="记录喜欢的动画、电影、书籍与音乐">
@@ -48,22 +48,66 @@ const statuses = ["全部", "在追", "推荐", "已看"] as const;
 				{animeConfig.map((item) => (
 					<article
 						data-status={item.status}
-						class="anime-card flex flex-col justify-between p-5 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] hover:border-[var(--primary)]/40 transition-all duration-200 hover:-translate-y-0.5"
+						class="anime-card group flex gap-4 p-4 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] hover:border-[var(--primary)]/40 transition-all duration-200 hover:-translate-y-0.5"
 					>
-						<div>
-							<div class="flex items-start justify-between gap-2 mb-2.5">
-								<div class="flex items-center gap-2 flex-wrap">
-									<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[var(--primary)]/12 text-[var(--primary)]">
-										{item.type}
-									</span>
-									<span class:list={["text-[11px] font-bold px-2 py-0.5 rounded-md", statusStyle[item.status] || ""]}>
-										{item.status}
-									</span>
-									{item.year && (
-										<span class="text-xs text-black/40 dark:text-white/40">{item.year}</span>
-									)}
+						{item.cover && (
+							<a
+								href={item.link || "#"}
+								target={item.link ? "_blank" : undefined}
+								rel={item.link ? "noopener noreferrer" : undefined}
+								class:list={[
+									"w-24 sm:w-28 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/5 dark:bg-white/5 shadow-sm",
+									!item.link && "pointer-events-none",
+								]}
+							>
+								<img
+									src={item.cover}
+									alt={item.title}
+									loading="lazy"
+									referrerpolicy="no-referrer"
+									class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+								/>
+							</a>
+						)}
+
+						<div class="flex flex-col justify-between min-w-0 flex-1 py-0.5">
+							<div>
+								<div class="flex items-center justify-between gap-2 mb-2">
+									<div class="flex items-center gap-1.5 flex-wrap">
+										<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[var(--primary)]/12 text-[var(--primary)]">
+											{item.type}
+										</span>
+										<span class:list={["text-[11px] font-bold px-2 py-0.5 rounded-md", statusStyle[item.status] || ""]}>
+											{item.status}
+										</span>
+										{item.year && (
+											<span class="text-xs text-black/40 dark:text-white/40">{item.year}</span>
+										)}
+									</div>
 								</div>
-								<div class="flex items-center gap-0.5 text-amber-400 text-xs shrink-0" aria-label={`评分 ${item.rating} 星`}>
+
+								<h2 class="text-base sm:text-lg font-bold text-black/90 dark:text-white/90 mb-1.5 leading-snug line-clamp-2">
+									{item.link ? (
+										<a
+											href={item.link}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="hover:text-[var(--primary)] transition"
+										>
+											{item.title}
+										</a>
+									) : (
+										<span>{item.title}</span>
+									)}
+								</h2>
+
+								<p class="text-xs sm:text-sm text-black/65 dark:text-white/65 leading-relaxed line-clamp-3">
+									{item.comment}
+								</p>
+							</div>
+
+							<div class="flex items-center justify-between pt-2.5 mt-2 border-t border-black/[0.05] dark:border-white/[0.06]">
+								<div class="flex items-center gap-0.5 text-amber-400 text-xs" aria-label={`评分 ${item.rating} 星`}>
 									{Array.from({ length: 5 }).map((_, i) => (
 										<Icon
 											name={i < item.rating ? "material-symbols:star-rounded" : "material-symbols:star-outline-rounded"}
@@ -71,26 +115,18 @@ const statuses = ["全部", "在追", "推荐", "已看"] as const;
 										/>
 									))}
 								</div>
-							</div>
-
-							<h2 class="text-lg font-bold text-black/90 dark:text-white/90 mb-2 flex items-center gap-1.5">
-								{item.link ? (
+								{item.link && (
 									<a
 										href={item.link}
 										target="_blank"
 										rel="noopener noreferrer"
-										class="hover:text-[var(--primary)] transition"
+										class="inline-flex items-center gap-1 text-xs text-black/45 dark:text-white/45 hover:text-[var(--primary)] transition"
 									>
-										{item.title}
+										<span>查看</span>
+										<Icon name="fa6-solid:arrow-up-right-from-square" class="text-[10px]" />
 									</a>
-								) : (
-									<span>{item.title}</span>
 								)}
-							</h2>
-
-							<p class="text-sm text-black/65 dark:text-white/65 leading-relaxed">
-								{item.comment}
-							</p>
+							</div>
 						</div>
 					</article>
 				))}

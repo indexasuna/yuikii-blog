@@ -1,3 +1,5 @@
+import animeData from "./data/anime.json";
+import friendsData from "./data/friends.json";
 import type {
 	AnimeItem,
 	ExpressiveCodeConfig,
@@ -104,65 +106,9 @@ export const expressiveCodeConfig: ExpressiveCodeConfig = {
 	theme: "github-dark",
 };
 
-export const friendsConfig: FriendItem[] = [
-	{
-		name: "Astro",
-		desc: "面向内容驱动网站的现代极速静态框架。",
-		url: "https://astro.build",
-		tag: "框架",
-	},
-	{
-		name: "Fuwari",
-		desc: "清新优雅的 Astro 博客主题模板，本站基于它定制。",
-		url: "https://github.com/saicaca/fuwari",
-		tag: "主题",
-	},
-	{
-		name: "Cloudflare Pages",
-		desc: "全球边缘网络静态托管与自动部署平台。",
-		url: "https://pages.cloudflare.com",
-		tag: "托管",
-	},
-];
+export const friendsConfig: FriendItem[] = friendsData.items as FriendItem[];
 
-export const animeConfig: AnimeItem[] = [
-	{
-		title: "葬送的芙莉莲",
-		type: "番剧",
-		status: "推荐",
-		rating: 5,
-		year: "2023",
-		comment: "关于时间、记忆与同行者的温柔史诗，配乐与画面都极具治愈感。",
-		link: "https://bgm.tv/subject/400602",
-	},
-	{
-		title: "紫罗兰永恒花园",
-		type: "番剧",
-		status: "已看",
-		rating: 5,
-		year: "2018",
-		comment: "京阿尼美学的巅峰之作，每一封代笔信都像是一首写给温柔的诗。",
-		link: "https://bgm.tv/subject/183878",
-	},
-	{
-		title: "孤独摇滚！",
-		type: "番剧",
-		status: "推荐",
-		rating: 5,
-		year: "2022",
-		comment: "社恐也能在舞台上发光，演出创意爆棚、笑点与热血兼备。",
-		link: "https://bgm.tv/subject/328609",
-	},
-	{
-		title: "你的名字。",
-		type: "电影",
-		status: "已看",
-		rating: 5,
-		year: "2016",
-		comment: "新海诚光影与黄昏之时，每当抬头看积雨云总会想起的故事。",
-		link: "https://bgm.tv/subject/160209",
-	},
-];
+export const animeConfig: AnimeItem[] = animeData.items as AnimeItem[];
 
 export const giscusConfig: GiscusConfig = {
 	enable: true,

@@ -115,6 +115,7 @@ export type AnimeItem = {
 	status: "在追" | "已看" | "推荐";
 	rating: number; // 1-5
 	year?: string;
+	cover?: string;
 	comment: string;
 	link?: string;
 };
