@@ -34,12 +34,22 @@ export const siteConfig: SiteConfig = {
 		depth: 2, // Maximum heading depth to show in the table, from 1 to 3
 	},
 	favicon: [
-		// Leave this array empty to use the default favicon
-		// {
-		//   src: '/favicon/icon.png',    // Path of the favicon, relative to the /public directory
-		//   theme: 'light',              // (Optional) Either 'light' or 'dark', set only if you have different favicons for light and dark mode
-		//   sizes: '32x32',              // (Optional) Size of the favicon, set only if you have favicons of different sizes
-		// }
+		{
+			src: "/favicon/kita-32.png",
+			sizes: "32x32",
+		},
+		{
+			src: "/favicon/kita-128.png",
+			sizes: "128x128",
+		},
+		{
+			src: "/favicon/kita-180.png",
+			sizes: "180x180",
+		},
+		{
+			src: "/favicon/kita-192.png",
+			sizes: "192x192",
+		},
 	],
 };
 
@@ -155,11 +165,11 @@ export const animeConfig: AnimeItem[] = [
 ];
 
 export const giscusConfig: GiscusConfig = {
-	enable: false, // 开启仓库 GitHub Discussions 并填入 repoId / categoryId 后改为 true 即可启用评论区
+	enable: true,
 	repo: "indexasuna/yuikii-blog",
-	repoId: "",
+	repoId: "R_kgDOWMrPTQ",
 	category: "Announcements",
-	categoryId: "",
+	categoryId: "DIC_kwDOWMrPTc4DNC9c",
 	mapping: "pathname",
 	lang: "zh-CN",
 };
