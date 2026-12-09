@@ -162,9 +162,12 @@ content:
       - name: title
         label: 挂件标题
         type: string
-        default: 放学后 BGM
+        default: 結束バンド · 放学后 BGM
+      - name: spotifyUrl
+        label: Spotify 链接（歌单 / 专辑 / 单曲链接，填了优先显示 Spotify）
+        type: string
       - name: neteasePlaylistId
-        label: 网易云音乐歌单 ID（选填，填了将直接显示网易云歌单）
+        label: 网易云音乐歌单 ID（选填，清空 Spotify 链接后生效）
         type: string
       - name: tracks
         label: 自定义音频曲目列表（选填，支持 MP3 链接或上传音频）

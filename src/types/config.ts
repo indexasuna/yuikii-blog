@@ -151,6 +151,7 @@ export type MusicTrack = {
 export type MusicConfig = {
 	enable: boolean;
 	title: string;
+	spotifyUrl?: string;
 	neteasePlaylistId?: string;
 	tracks?: MusicTrack[];
 };

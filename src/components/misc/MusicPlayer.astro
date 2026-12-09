@@ -4,23 +4,37 @@ import { Icon } from "astro-icon/components";
 
 const enabled = musicConfig.enable;
 const title = musicConfig.title || "放学后 BGM";
+const rawSpotifyUrl = (musicConfig.spotifyUrl || "").trim();
 const neteasePlaylistId = (musicConfig.neteasePlaylistId || "").trim();
 const tracks = musicConfig.tracks || [];
+
+function toSpotifyEmbedUrl(raw: string): string {
+	if (!raw) return "";
+	if (raw.includes("open.spotify.com/embed/")) return raw;
+	const match = raw.match(
+		/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist)\/([A-Za-z0-9]+)/i,
+	);
+	if (!match) return "";
+	return `https://open.spotify.com/embed/${match[1].toLowerCase()}/${match[2]}?utm_source=generator&theme=0`;
+}
+
+const spotifyEmbedUrl = toSpotifyEmbedUrl(rawSpotifyUrl);
+const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 ---
 
 {enabled && (
 	<div
 		id="mini-music-widget"
 		class="fixed left-4 bottom-4 z-50 flex flex-col items-start select-none"
-		data-netease-id={neteasePlaylistId}
+		data-external-embed={hasExternalEmbed ? "true" : "false"}
 		data-tracks={JSON.stringify(tracks)}
 	>
 		<!-- 展开的毛玻璃迷你面板 -->
 		<div
 			id="music-panel"
-			class="hidden mb-2.5 w-72 sm:w-80 rounded-2xl bg-white/85 dark:bg-[#1b1f27]/88 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.1] shadow-xl p-4 transition-all duration-200"
+			class="hidden mb-2.5 w-80 sm:w-[340px] rounded-2xl bg-white/88 dark:bg-[#1b1f27]/90 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.1] shadow-xl p-3.5 transition-all duration-200"
 		>
-			<div class="flex items-center justify-between mb-3">
+			<div class="flex items-center justify-between mb-2.5 px-0.5">
 				<div class="flex items-center gap-2 min-w-0">
 					<span class="w-2 h-2 rounded-full bg-[var(--primary)] shrink-0"></span>
 					<span class="text-sm font-bold text-black/85 dark:text-white/85 truncate">{title}</span>
@@ -35,7 +49,24 @@ const tracks = musicConfig.tracks || [];
 				</button>
 			</div>
 
-			{neteasePlaylistId ? (
+			{spotifyEmbedUrl ? (
+				<div class="space-y-2">
+					<iframe
+						title="Spotify 音乐播放器"
+						style="border-radius:12px"
+						src={spotifyEmbedUrl}
+						width="100%"
+						height="352"
+						frameborder="0"
+						allowfullscreen=""
+						allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+						loading="lazy"
+					></iframe>
+					<p class="text-[11px] text-black/40 dark:text-white/40 leading-relaxed px-0.5">
+						支持切页不断歌 · 可在 Pages CMS 随时换成你自己的 Spotify 歌单/专辑链接。
+					</p>
+				</div>
+			) : neteasePlaylistId ? (
 				<div class="space-y-2">
 					<div class="rounded-xl overflow-hidden bg-black/5 dark:bg-white/5">
 						<iframe
@@ -174,8 +205,7 @@ const tracks = musicConfig.tracks || [];
 		panel?.classList.add("hidden");
 	});
 
-	const neteaseId = widget.dataset.neteaseId || "";
-	if (neteaseId) return;
+	if (widget.dataset.externalEmbed === "true") return;
 
 	const customTracks = (() => {
 		try {
