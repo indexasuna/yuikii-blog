@@ -1,7 +1,28 @@
 {
   "enable": true,
-  "title": "結束バンド · 放学后 BGM",
-  "spotifyUrl": "https://open.spotify.com/album/5ZGzGGNAB6U7QlKpdaMu0d",
+  "title": "放学后 BGM",
+  "spotifyUrl": "",
   "neteasePlaylistId": "",
-  "tracks": []
+  "tracks": [
+    {
+      "title": "放課後の夕空",
+      "artist": "甘茶の音楽工房",
+      "url": "/uploads/music/houkagonoyuzora.mp3"
+    },
+    {
+      "title": "ゆるやかな朝焼け",
+      "artist": "甘茶の音楽工房",
+      "url": "/uploads/music/yuruyakanaasayake.mp3"
+    },
+    {
+      "title": "カスミソウ",
+      "artist": "甘茶の音楽工房",
+      "url": "/uploads/music/kasumisou.mp3"
+    },
+    {
+      "title": "小さな足あと",
+      "artist": "甘茶の音楽工房",
+      "url": "/uploads/music/chiisanaashiato.mp3"
+    }
+  ]
 }
