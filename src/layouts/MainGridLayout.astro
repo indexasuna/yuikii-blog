@@ -59,12 +59,12 @@ const mainPanelTop = siteConfig.banner.enable
     </ImageWrapper>
     <!-- 柔和羽化遮罩，让横幅自然融入页面背景 -->
     <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-black/10 to-[var(--page-bg)]/90"></div>
-    <!-- 首页专属轻盈二次元欢迎标语 -->
-    <div id="banner-hero" class="pointer-events-none absolute inset-x-0 bottom-[22%] md:bottom-[26%] z-20 flex flex-col items-center justify-center px-6 text-center transition-all duration-300">
-        <div class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-wider text-white drop-shadow-[0_4px_18px_rgba(15,23,42,0.65)] mb-3">
+    <!-- 首页专属轻盈二次元欢迎标语（桌面展开横幅安全区内精准居中，绝不与导航栏或卡片重叠） -->
+    <div id="banner-hero" class="pointer-events-none hidden lg:flex absolute inset-x-0 top-[4.75rem] bottom-[3.75rem] z-20 flex-col items-center justify-center px-6 text-center transition-all duration-300">
+        <div class="text-4xl md:text-5xl font-bold tracking-wider text-white drop-shadow-[0_4px_18px_rgba(15,23,42,0.65)] mb-3">
             {siteConfig.title}
         </div>
-        <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-black/40 dark:bg-black/55 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm md:text-base shadow-lg max-w-[90vw]">
+        <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-black/40 dark:bg-black/55 backdrop-blur-md border border-white/25 text-white text-sm md:text-base shadow-lg max-w-[85vw]">
             <span id="banner-typewriter">我们生活的每个日常，都是连续不断发生的奇迹。</span>
             <span class="inline-block w-[2px] h-4 bg-white/85 animate-pulse"></span>
         </div>
