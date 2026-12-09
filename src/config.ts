@@ -1,11 +1,15 @@
 import animeData from "./data/anime.json";
 import friendsData from "./data/friends.json";
+import momentsData from "./data/moments.json";
+import musicData from "./data/music.json";
 import type {
 	AnimeItem,
 	ExpressiveCodeConfig,
 	FriendItem,
 	GiscusConfig,
 	LicenseConfig,
+	MomentItem,
+	MusicConfig,
 	NavBarConfig,
 	ProfileConfig,
 	SiteConfig,
@@ -59,6 +63,10 @@ export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
 		LinkPreset.Archive,
+		{
+			name: "碎碎念",
+			url: "/moments/",
+		},
 		{
 			name: "追番",
 			url: "/anime/",
@@ -124,3 +132,7 @@ export const siteStatsConfig: SiteStatsConfig = {
 	launchDate: "2026-12-09",
 	enableVisitorStats: true,
 };
+
+export const momentsConfig: MomentItem[] = momentsData.items as MomentItem[];
+
+export const musicConfig: MusicConfig = musicData as MusicConfig;

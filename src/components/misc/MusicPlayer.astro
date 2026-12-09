@@ -1,0 +1,348 @@
+---
+import { musicConfig } from "@/config";
+import { Icon } from "astro-icon/components";
+
+const enabled = musicConfig.enable;
+const title = musicConfig.title || "放学后 BGM";
+const neteasePlaylistId = (musicConfig.neteasePlaylistId || "").trim();
+const tracks = musicConfig.tracks || [];
+---
+
+{enabled && (
+	<div
+		id="mini-music-widget"
+		class="fixed left-4 bottom-4 z-50 flex flex-col items-start select-none"
+		data-netease-id={neteasePlaylistId}
+		data-tracks={JSON.stringify(tracks)}
+	>
+		<!-- 展开的毛玻璃迷你面板 -->
+		<div
+			id="music-panel"
+			class="hidden mb-2.5 w-72 sm:w-80 rounded-2xl bg-white/85 dark:bg-[#1b1f27]/88 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.1] shadow-xl p-4 transition-all duration-200"
+		>
+			<div class="flex items-center justify-between mb-3">
+				<div class="flex items-center gap-2 min-w-0">
+					<span class="w-2 h-2 rounded-full bg-[var(--primary)] shrink-0"></span>
+					<span class="text-sm font-bold text-black/85 dark:text-white/85 truncate">{title}</span>
+				</div>
+				<button
+					type="button"
+					id="music-panel-close"
+					aria-label="收起音乐挂件"
+					class="w-7 h-7 rounded-lg flex items-center justify-center text-black/45 dark:text-white/45 hover:text-[var(--primary)] hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
+				>
+					<Icon name="material-symbols:close-rounded" class="text-base" />
+				</button>
+			</div>
+
+			{neteasePlaylistId ? (
+				<div class="rounded-xl overflow-hidden bg-black/5 dark:bg-white/5">
+					<iframe
+						title="网易云音乐歌单"
+						frameborder="no"
+						border="0"
+						marginwidth="0"
+						marginheight="0"
+						width="100%"
+						height="220"
+						src={`https://music.163.com/outchain/player?type=0&id=${encodeURIComponent(neteasePlaylistId)}&auto=0&height=200`}
+					></iframe>
+				</div>
+			) : (
+				<div class="space-y-3">
+					<div class="flex items-center gap-3 p-2.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04]">
+						<div
+							id="music-disc-cover"
+							class="w-11 h-11 rounded-full bg-gradient-to-tr from-[var(--primary)] to-pink-400 flex items-center justify-center text-white shrink-0 shadow-inner"
+						>
+							<Icon name="material-symbols:music-note-rounded" class="text-xl" />
+						</div>
+						<div class="min-w-0 flex-1">
+							<div id="music-track-title" class="text-sm font-bold text-black/85 dark:text-white/85 truncate">
+								晴空午后 · 八音盒
+							</div>
+							<div id="music-track-artist" class="text-xs text-black/50 dark:text-white/50 truncate">
+								放学后治愈氛围 BGM
+							</div>
+						</div>
+					</div>
+
+					<div class="flex items-center justify-between gap-2">
+						<div class="flex items-center gap-1.5">
+							<button
+								type="button"
+								id="music-prev-btn"
+								aria-label="上一首"
+								class="w-8 h-8 rounded-lg flex items-center justify-center text-black/65 dark:text-white/65 hover:text-[var(--primary)] hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
+							>
+								<Icon name="material-symbols:skip-previous-rounded" class="text-lg" />
+							</button>
+							<button
+								type="button"
+								id="music-play-btn"
+								aria-label="播放或暂停"
+								class="w-9 h-9 rounded-xl bg-[var(--primary)] text-white flex items-center justify-center hover:opacity-90 active:scale-95 transition cursor-pointer shadow-sm"
+							>
+								<span id="music-icon-play"><Icon name="material-symbols:play-arrow-rounded" class="text-xl" /></span>
+								<span id="music-icon-pause" class="hidden"><Icon name="material-symbols:pause-rounded" class="text-xl" /></span>
+							</button>
+							<button
+								type="button"
+								id="music-next-btn"
+								aria-label="下一首"
+								class="w-8 h-8 rounded-lg flex items-center justify-center text-black/65 dark:text-white/65 hover:text-[var(--primary)] hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
+							>
+								<Icon name="material-symbols:skip-next-rounded" class="text-lg" />
+							</button>
+						</div>
+
+						<div class="flex items-center gap-1.5 flex-1 max-w-[115px]">
+							<Icon name="material-symbols:volume-up-rounded" class="text-sm text-black/45 dark:text-white/45 shrink-0" />
+							<input
+								id="music-volume"
+								type="range"
+								min="0"
+								max="100"
+								value="45"
+								aria-label="音量"
+								class="w-full accent-[var(--primary)] h-1 cursor-pointer"
+							/>
+						</div>
+					</div>
+
+					<p class="text-[11px] text-black/40 dark:text-white/40 leading-relaxed">
+						切页不断歌 · 可在 Pages CMS「音乐挂件设置」中填入网易云歌单 ID 或自定义 MP3。
+					</p>
+				</div>
+			)}
+		</div>
+
+		<!-- 左下角迷你毛玻璃唱片按钮 -->
+		<button
+			type="button"
+			id="music-fab"
+			aria-label="展开音乐挂件"
+			title="放学后 BGM"
+			class="group flex items-center gap-2 h-11 px-3 rounded-full bg-white/80 dark:bg-[#1b1f27]/85 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.1] shadow-lg hover:border-[var(--primary)]/50 active:scale-95 transition-all cursor-pointer"
+		>
+			<span
+				id="music-fab-disc"
+				class="w-6 h-6 rounded-full bg-gradient-to-tr from-[var(--primary)] to-pink-400 text-white flex items-center justify-center shrink-0"
+			>
+				<Icon name="material-symbols:music-note-rounded" class="text-sm" />
+			</span>
+			<span id="music-fab-label" class="text-xs font-bold text-black/75 dark:text-white/80 pr-0.5 max-w-[7rem] truncate">
+				BGM
+			</span>
+		</button>
+	</div>
+)}
+
+<style>
+@keyframes yuikii-spin {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
+}
+.music-spinning {
+	animation: yuikii-spin 6s linear infinite;
+}
+</style>
+
+<script is:inline>
+(() => {
+	if (window.__miniMusicInitialized) return;
+	window.__miniMusicInitialized = true;
+
+	const widget = document.getElementById("mini-music-widget");
+	if (!widget) return;
+
+	const fab = document.getElementById("music-fab");
+	const panel = document.getElementById("music-panel");
+	const closeBtn = document.getElementById("music-panel-close");
+	const fabDisc = document.getElementById("music-fab-disc");
+	const fabLabel = document.getElementById("music-fab-label");
+
+	fab?.addEventListener("click", () => {
+		panel?.classList.toggle("hidden");
+	});
+	closeBtn?.addEventListener("click", () => {
+		panel?.classList.add("hidden");
+	});
+
+	const neteaseId = widget.dataset.neteaseId || "";
+	if (neteaseId) return;
+
+	const customTracks = (() => {
+		try {
+			const parsed = JSON.parse(widget.dataset.tracks || "[]");
+			return Array.isArray(parsed) ? parsed.filter((t) => t && t.url) : [];
+		} catch {
+			return [];
+		}
+	})();
+
+	// 内置 2 首轻柔治愈的 Web Audio 合成氛围 BGM（零外链依赖，永不失效）
+	const ambientPresets = [
+		{
+			title: "晴空午后 · 八音盒",
+			artist: "放学后治愈氛围 BGM",
+			tempo: 460,
+			wave: "sine",
+			notes: [
+				523.25, 659.25, 783.99, 987.77, 783.99, 659.25,
+				587.33, 739.99, 880.0, 1174.66, 880.0, 739.99,
+				493.88, 659.25, 783.99, 987.77, 783.99, 659.25,
+				440.0, 523.25, 659.25, 880.0, 659.25, 523.25,
+			],
+		},
+		{
+			title: "下北泽黄昏 · 轻柔电钢",
+			artist: "夕阳微风 Lo-Fi 和弦",
+			tempo: 560,
+			wave: "triangle",
+			notes: [
+				349.23, 440.0, 523.25, 659.25, 523.25, 440.0,
+				392.0, 493.88, 587.33, 783.99, 587.33, 493.88,
+				329.63, 493.88, 659.25, 783.99, 659.25, 493.88,
+				293.66, 440.0, 523.25, 659.25, 523.25, 440.0,
+			],
+		},
+	];
+
+	const useCustomAudio = customTracks.length > 0;
+	const playlist = useCustomAudio ? customTracks : ambientPresets;
+
+	const titleEl = document.getElementById("music-track-title");
+	const artistEl = document.getElementById("music-track-artist");
+	const playBtn = document.getElementById("music-play-btn");
+	const prevBtn = document.getElementById("music-prev-btn");
+	const nextBtn = document.getElementById("music-next-btn");
+	const iconPlay = document.getElementById("music-icon-play");
+	const iconPause = document.getElementById("music-icon-pause");
+	const discCover = document.getElementById("music-disc-cover");
+	const volInput = document.getElementById("music-volume");
+
+	let index = 0;
+	let playing = false;
+	let volume = 0.45;
+	let audioEl = null;
+	let audioCtx = null;
+	let stepTimer = null;
+	let noteStep = 0;
+
+	function syncUI() {
+		const track = playlist[index];
+		if (titleEl) titleEl.textContent = track.title || "未命名曲目";
+		if (artistEl) artistEl.textContent = track.artist || "Yuikii BGM";
+		if (fabLabel) fabLabel.textContent = playing ? track.title : "BGM";
+		iconPlay?.classList.toggle("hidden", playing);
+		iconPause?.classList.toggle("hidden", !playing);
+		fabDisc?.classList.toggle("music-spinning", playing);
+		discCover?.classList.toggle("music-spinning", playing);
+	}
+
+	function stopAmbient() {
+		if (stepTimer) {
+			clearInterval(stepTimer);
+			stepTimer = null;
+		}
+	}
+
+	function playAmbientNote(freq, wave) {
+		if (!audioCtx) return;
+		const now = audioCtx.currentTime;
+		const osc = audioCtx.createOscillator();
+		const gain = audioCtx.createGain();
+		osc.type = wave;
+		osc.frequency.setValueAtTime(freq, now);
+
+		const peak = Math.max(0.001, volume * 0.14);
+		gain.gain.setValueAtTime(0.0001, now);
+		gain.gain.exponentialRampToValueAtTime(peak, now + 0.04);
+		gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+		osc.connect(gain);
+		gain.connect(audioCtx.destination);
+		osc.start(now);
+		osc.stop(now + 1.4);
+	}
+
+	function startAmbient() {
+		stopAmbient();
+		const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+		if (!AudioContextCls) return;
+		if (!audioCtx) audioCtx = new AudioContextCls();
+		if (audioCtx.state === "suspended") audioCtx.resume();
+
+		const preset = ambientPresets[index];
+		noteStep = 0;
+		playAmbientNote(preset.notes[0], preset.wave);
+		noteStep = 1;
+		stepTimer = setInterval(() => {
+			if (!playing) return;
+			const freq = preset.notes[noteStep % preset.notes.length];
+			playAmbientNote(freq, preset.wave);
+			noteStep++;
+		}, preset.tempo);
+	}
+
+	function startPlay() {
+		playing = true;
+		if (useCustomAudio) {
+			if (!audioEl) {
+				audioEl = new Audio();
+				audioEl.addEventListener("ended", () => {
+					index = (index + 1) % playlist.length;
+					startPlay();
+				});
+			}
+			const src = playlist[index].url;
+			if (audioEl.src !== new URL(src, window.location.origin).href) {
+				audioEl.src = src;
+			}
+			audioEl.volume = volume;
+			audioEl.play().catch(() => {
+				playing = false;
+				syncUI();
+			});
+		} else {
+			startAmbient();
+		}
+		syncUI();
+	}
+
+	function pausePlay() {
+		playing = false;
+		if (useCustomAudio && audioEl) {
+			audioEl.pause();
+		} else {
+			stopAmbient();
+		}
+		syncUI();
+	}
+
+	playBtn?.addEventListener("click", () => {
+		if (playing) pausePlay();
+		else startPlay();
+	});
+
+	prevBtn?.addEventListener("click", () => {
+		index = (index - 1 + playlist.length) % playlist.length;
+		if (playing) startPlay();
+		else syncUI();
+	});
+
+	nextBtn?.addEventListener("click", () => {
+		index = (index + 1) % playlist.length;
+		if (playing) startPlay();
+		else syncUI();
+	});
+
+	volInput?.addEventListener("input", (e) => {
+		volume = Number(e.target.value) / 100;
+		if (audioEl) audioEl.volume = volume;
+	});
+
+	syncUI();
+})();
+</script>

@@ -41,6 +41,32 @@ content:
         label: 正文内容
         type: rich-text
 
+  - name: moments
+    label: 碎碎念
+    type: file
+    path: src/data/moments.json
+    fields:
+      - name: items
+        label: 动态列表（越靠前越新）
+        type: object
+        list: true
+        fields:
+          - name: content
+            label: 动态内容
+            type: text
+            required: true
+          - name: date
+            label: 日期（YYYY-MM-DD）
+            type: string
+            required: true
+          - name: tag
+            label: 心情 / 标签（可选）
+            type: string
+            default: 日常
+          - name: image
+            label: 配图（可选）
+            type: image
+
   - name: anime
     label: 追番与书影音
     type: file
@@ -123,3 +149,36 @@ content:
       - name: body
         label: 页面内容
         type: rich-text
+
+  - name: music
+    label: 音乐挂件设置
+    type: file
+    path: src/data/music.json
+    fields:
+      - name: enable
+        label: 显示左下角音乐挂件
+        type: boolean
+        default: true
+      - name: title
+        label: 挂件标题
+        type: string
+        default: 放学后 BGM
+      - name: neteasePlaylistId
+        label: 网易云音乐歌单 ID（选填，填了将直接显示网易云歌单）
+        type: string
+      - name: tracks
+        label: 自定义音频曲目列表（选填，支持 MP3 链接或上传音频）
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: 歌名
+            type: string
+            required: true
+          - name: artist
+            label: 歌手
+            type: string
+          - name: url
+            label: 音频地址（如 /uploads/song.mp3 或外链）
+            type: string
+            required: true

@@ -134,3 +134,23 @@ export type SiteStatsConfig = {
 	launchDate: string; // YYYY-MM-DD
 	enableVisitorStats: boolean;
 };
+
+export type MomentItem = {
+	content: string;
+	date: string;
+	tag?: string;
+	image?: string;
+};
+
+export type MusicTrack = {
+	title: string;
+	artist: string;
+	url: string;
+};
+
+export type MusicConfig = {
+	enable: boolean;
+	title: string;
+	neteasePlaylistId?: string;
+	tracks?: MusicTrack[];
+};

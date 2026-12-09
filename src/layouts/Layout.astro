@@ -4,6 +4,8 @@ import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
+import MusicPlayer from "@components/misc/MusicPlayer.astro";
+import ReadingProgress from "@components/misc/ReadingProgress.astro";
 import SakuraEffect from "@components/misc/SakuraEffect.astro";
 import { profileConfig, siteConfig } from "@/config";
 import {
@@ -153,7 +155,9 @@ const bannerOffset =
 		  data-overlayscrollbars-initialize
 	>
 		<ConfigCarrier></ConfigCarrier>
+		<ReadingProgress></ReadingProgress>
 		<SakuraEffect></SakuraEffect>
+		<MusicPlayer></MusicPlayer>
 		<slot />
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
