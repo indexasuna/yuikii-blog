@@ -1,0 +1,142 @@
+---
+import { animeConfig } from "@/config";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { Icon } from "astro-icon/components";
+
+const statusStyle: Record<string, string> = {
+	在追: "bg-sky-500/15 text-sky-600 dark:text-sky-300",
+	已看: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
+	推荐: "bg-pink-500/15 text-pink-600 dark:text-pink-300",
+};
+
+const statuses = ["全部", "在追", "推荐", "已看"] as const;
+---
+
+<MainGridLayout title="追番与书影音" description="记录喜欢的动画、电影、书籍与音乐">
+	<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
+		<div class="card-base z-10 px-6 md:px-9 py-6 relative w-full onload-animation">
+			<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+				<div>
+					<h1 class="text-2xl md:text-3xl font-bold text-black/90 dark:text-white/90 flex items-center gap-2.5 mb-2">
+						<span class="w-1.5 h-6 rounded-md bg-[var(--primary)] inline-block"></span>
+						追番 &amp; 书影音
+					</h1>
+					<p class="text-sm text-black/55 dark:text-white/55">
+						收藏那些带来感动与灵感的番剧、电影、书本和旋律。
+					</p>
+				</div>
+
+				<div id="anime-filters" class="flex flex-wrap gap-1.5">
+					{statuses.map((st, idx) => (
+						<button
+							type="button"
+							data-filter={st}
+							class:list={[
+								"anime-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer",
+								idx === 0
+									? "bg-[var(--primary)] text-white"
+									: "bg-black/[0.04] dark:bg-white/[0.06] text-black/65 dark:text-white/65 hover:text-[var(--primary)]",
+							]}
+						>
+							{st}
+						</button>
+					))}
+				</div>
+			</div>
+
+			<div id="anime-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+				{animeConfig.map((item) => (
+					<article
+						data-status={item.status}
+						class="anime-card flex flex-col justify-between p-5 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] hover:border-[var(--primary)]/40 transition-all duration-200 hover:-translate-y-0.5"
+					>
+						<div>
+							<div class="flex items-start justify-between gap-2 mb-2.5">
+								<div class="flex items-center gap-2 flex-wrap">
+									<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[var(--primary)]/12 text-[var(--primary)]">
+										{item.type}
+									</span>
+									<span class:list={["text-[11px] font-bold px-2 py-0.5 rounded-md", statusStyle[item.status] || ""]}>
+										{item.status}
+									</span>
+									{item.year && (
+										<span class="text-xs text-black/40 dark:text-white/40">{item.year}</span>
+									)}
+								</div>
+								<div class="flex items-center gap-0.5 text-amber-400 text-xs shrink-0" aria-label={`评分 ${item.rating} 星`}>
+									{Array.from({ length: 5 }).map((_, i) => (
+										<Icon
+											name={i < item.rating ? "material-symbols:star-rounded" : "material-symbols:star-outline-rounded"}
+											class="text-sm"
+										/>
+									))}
+								</div>
+							</div>
+
+							<h2 class="text-lg font-bold text-black/90 dark:text-white/90 mb-2 flex items-center gap-1.5">
+								{item.link ? (
+									<a
+										href={item.link}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="hover:text-[var(--primary)] transition"
+									>
+										{item.title}
+									</a>
+								) : (
+									<span>{item.title}</span>
+								)}
+							</h2>
+
+							<p class="text-sm text-black/65 dark:text-white/65 leading-relaxed">
+								{item.comment}
+							</p>
+						</div>
+					</article>
+				))}
+			</div>
+		</div>
+	</div>
+</MainGridLayout>
+
+<script is:inline>
+(() => {
+	function initAnimeFilters() {
+		const buttons = document.querySelectorAll(".anime-filter-btn");
+		const cards = document.querySelectorAll(".anime-card");
+		if (!buttons.length || !cards.length) return;
+
+		buttons.forEach((btn) => {
+			btn.onclick = () => {
+				const target = btn.getAttribute("data-filter");
+				buttons.forEach((b) => {
+					const active = b === btn;
+					b.classList.toggle("bg-[var(--primary)]", active);
+					b.classList.toggle("text-white", active);
+					b.classList.toggle("bg-black/[0.04]", !active);
+					b.classList.toggle("dark:bg-white/[0.06]", !active);
+					b.classList.toggle("text-black/65", !active);
+					b.classList.toggle("dark:text-white/65", !active);
+				});
+				cards.forEach((card) => {
+					const status = card.getAttribute("data-status");
+					const show = target === "全部" || status === target;
+					card.classList.toggle("hidden", !show);
+				});
+			};
+		});
+	}
+
+	initAnimeFilters();
+	if (!window.__animeFilterHooked) {
+		window.__animeFilterHooked = true;
+		if (window.swup?.hooks) {
+			window.swup.hooks.on("page:view", initAnimeFilters);
+		} else {
+			document.addEventListener("swup:enable", () => {
+				window.swup.hooks.on("page:view", initAnimeFilters);
+			});
+		}
+	}
+})();
+</script>

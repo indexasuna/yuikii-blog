@@ -1,0 +1,176 @@
+---
+// 轻量级樱花花瓣飘落特效：极低开销、支持暗黑模式自适应、支持一键开关与系统减少动画偏好
+---
+
+<canvas
+	id="sakura-canvas"
+	aria-hidden="true"
+	class="fixed inset-0 w-full h-full pointer-events-none z-40 transition-opacity duration-500"
+></canvas>
+
+<script is:inline>
+(() => {
+	if (window.__sakuraInitialized) return;
+	window.__sakuraInitialized = true;
+
+	const canvas = document.getElementById("sakura-canvas");
+	if (!canvas) return;
+	const ctx = canvas.getContext("2d");
+	if (!ctx) return;
+
+	const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const STORAGE_KEY = "yuikii-sakura-enabled";
+
+	let enabled = localStorage.getItem(STORAGE_KEY);
+	if (enabled === null) {
+		enabled = reduceMotion ? "false" : "true";
+	}
+	let isRunning = enabled === "true";
+
+	let width = (canvas.width = window.innerWidth);
+	let height = (canvas.height = window.innerHeight);
+	let rafId = null;
+
+	const PETAL_COUNT = width < 768 ? 10 : 16;
+
+	function createPetal(randomY = false) {
+		const size = 6 + Math.random() * 6;
+		return {
+			x: Math.random() * width,
+			y: randomY ? Math.random() * height : -20 - Math.random() * 80,
+			size,
+			speedY: 0.45 + Math.random() * 0.65,
+			speedX: -0.35 - Math.random() * 0.45,
+			swayAmp: 0.4 + Math.random() * 0.8,
+			swayPhase: Math.random() * Math.PI * 2,
+			swaySpeed: 0.012 + Math.random() * 0.016,
+			angle: Math.random() * Math.PI * 2,
+			spin: (Math.random() - 0.5) * 0.025,
+			flip: Math.random() * Math.PI,
+			flipSpeed: 0.015 + Math.random() * 0.02,
+			alpha: 0.35 + Math.random() * 0.35,
+			tint: Math.random() > 0.3 ? "pink" : "light",
+		};
+	}
+
+	const petals = Array.from({ length: PETAL_COUNT }, () => createPetal(true));
+
+	function drawPetal(p, isDark) {
+		ctx.save();
+		ctx.translate(p.x, p.y);
+		ctx.rotate(p.angle);
+		const scaleX = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+		ctx.scale(scaleX, 1);
+
+		const alpha = isDark ? p.alpha * 0.55 : p.alpha * 0.85;
+		const grad = ctx.createLinearGradient(-p.size, -p.size, p.size, p.size);
+		if (p.tint === "pink") {
+			grad.addColorStop(0, `rgba(255, 224, 236, ${alpha})`);
+			grad.addColorStop(1, `rgba(255, 178, 206, ${alpha})`);
+		} else {
+			grad.addColorStop(0, `rgba(255, 245, 250, ${alpha})`);
+			grad.addColorStop(1, `rgba(255, 205, 224, ${alpha})`);
+		}
+
+		ctx.fillStyle = grad;
+		ctx.beginPath();
+		ctx.moveTo(0, -p.size * 0.7);
+		ctx.bezierCurveTo(
+			p.size * 0.85,
+			-p.size * 0.85,
+			p.size * 0.95,
+			p.size * 0.35,
+			0,
+			p.size,
+		);
+		ctx.bezierCurveTo(
+			-p.size * 0.95,
+			p.size * 0.35,
+			-p.size * 0.85,
+			-p.size * 0.85,
+			0,
+			-p.size * 0.7,
+		);
+		ctx.closePath();
+		ctx.fill();
+		ctx.restore();
+	}
+
+	function tick() {
+		if (!isRunning || document.hidden) {
+			rafId = null;
+			return;
+		}
+		ctx.clearRect(0, 0, width, height);
+		const isDark = document.documentElement.classList.contains("dark");
+
+		for (let i = 0; i < petals.length; i++) {
+			const p = petals[i];
+			p.swayPhase += p.swaySpeed;
+			p.x += p.speedX + Math.sin(p.swayPhase) * p.swayAmp;
+			p.y += p.speedY;
+			p.angle += p.spin;
+			p.flip += p.flipSpeed;
+
+			if (p.y > height + 24 || p.x < -30) {
+				petals[i] = createPetal(false);
+				if (Math.random() > 0.5) {
+					petals[i].x = width + 15;
+					petals[i].y = Math.random() * height * 0.5;
+				}
+			}
+			drawPetal(p, isDark);
+		}
+		rafId = requestAnimationFrame(tick);
+	}
+
+	function updateButtonState() {
+		const btn = document.getElementById("sakura-switch");
+		if (!btn) return;
+		btn.setAttribute("aria-pressed", String(isRunning));
+		btn.title = isRunning ? "关闭樱花飘落特效" : "开启樱花飘落特效";
+		btn.classList.toggle("text-[var(--primary)]", isRunning);
+		btn.classList.toggle("opacity-45", !isRunning);
+	}
+
+	function applyState() {
+		canvas.style.opacity = isRunning ? "1" : "0";
+		updateButtonState();
+		if (isRunning && !rafId && !document.hidden) {
+			rafId = requestAnimationFrame(tick);
+		} else if (!isRunning && rafId) {
+			cancelAnimationFrame(rafId);
+			rafId = null;
+			ctx.clearRect(0, 0, width, height);
+		}
+	}
+
+	window.toggleSakura = () => {
+		isRunning = !isRunning;
+		localStorage.setItem(STORAGE_KEY, String(isRunning));
+		applyState();
+	};
+
+	window.addEventListener("resize", () => {
+		width = canvas.width = window.innerWidth;
+		height = canvas.height = window.innerHeight;
+	});
+
+	document.addEventListener("visibilitychange", () => {
+		if (!document.hidden && isRunning && !rafId) {
+			rafId = requestAnimationFrame(tick);
+		}
+	});
+
+	document.addEventListener("DOMContentLoaded", updateButtonState);
+	if (window.swup?.hooks) {
+		window.swup.hooks.on("page:view", updateButtonState);
+	} else {
+		document.addEventListener("swup:enable", () => {
+			window.swup.hooks.on("page:view", updateButtonState);
+		});
+	}
+
+	applyState();
+})();
+</script>

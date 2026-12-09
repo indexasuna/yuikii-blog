@@ -100,3 +100,36 @@ export type BlogPostData = {
 export type ExpressiveCodeConfig = {
 	theme: string;
 };
+
+export type FriendItem = {
+	name: string;
+	desc: string;
+	url: string;
+	avatar?: string;
+	tag?: string;
+};
+
+export type AnimeItem = {
+	title: string;
+	type: "番剧" | "电影" | "书籍" | "音乐";
+	status: "在追" | "已看" | "推荐";
+	rating: number; // 1-5
+	year?: string;
+	comment: string;
+	link?: string;
+};
+
+export type GiscusConfig = {
+	enable: boolean;
+	repo: string;
+	repoId: string;
+	category: string;
+	categoryId: string;
+	mapping: "pathname" | "url" | "title" | "og:title";
+	lang: string;
+};
+
+export type SiteStatsConfig = {
+	launchDate: string; // YYYY-MM-DD
+	enableVisitorStats: boolean;
+};

@@ -1,21 +1,93 @@
 ---
-
-import { profileConfig } from "../config";
+import { profileConfig, siteStatsConfig } from "../config";
 import { url } from "../utils/url-utils";
 
 const currentYear = new Date().getFullYear();
+const launchDate = siteStatsConfig.launchDate;
 ---
 
-<!--<div class="border-t border-[var(&#45;&#45;primary)] mx-16 border-dashed py-8 max-w-[var(&#45;&#45;page-width)] flex flex-col items-center justify-center px-6">-->
 <div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div>
-<!--<div class="transition bg-[oklch(92%_0.01_var(&#45;&#45;hue))] dark:bg-black rounded-2xl py-8 mt-4 mb-8 flex flex-col items-center justify-center px-6">-->
 <div class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-6">
-    <div class="transition text-50 text-sm text-center">
-        &copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name}. All Rights Reserved. /
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('rss.xml')}>RSS</a> /
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a><br>
-        Powered by
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://astro.build">Astro</a> &
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a>
+    <div class="transition text-50 text-sm text-center space-y-1.5">
+        <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-black/50 dark:text-white/50">
+            <span>
+                本站已平稳运行 <strong id="site-running-days" class="text-[var(--primary)] font-semibold">1</strong> 天
+            </span>
+            {siteStatsConfig.enableVisitorStats && (
+                <>
+                    <span id="busuanzi_container_site_pv" class="hidden">
+                        <span class="opacity-40 mr-2">·</span>总访问 <strong id="busuanzi_value_site_pv" class="text-[var(--primary)] font-semibold">-</strong> 次
+                    </span>
+                    <span id="busuanzi_container_site_uv" class="hidden">
+                        <span class="opacity-40 mr-2">·</span>访客 <strong id="busuanzi_value_site_uv" class="text-[var(--primary)] font-semibold">-</strong> 人
+                    </span>
+                </>
+            )}
+        </div>
+        <div>
+            &copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name}. All Rights Reserved. /
+            <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('rss.xml')}>RSS</a> /
+            <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a><br>
+            Powered by
+            <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://astro.build">Astro</a> &amp;
+            <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a>
+        </div>
     </div>
 </div>
+
+<script is:inline define:vars={{ launchDate, enableVisitorStats: siteStatsConfig.enableVisitorStats }}>
+(() => {
+	function updateRunningDays() {
+		const el = document.getElementById("site-running-days");
+		if (!el) return;
+		const start = new Date(`${launchDate}T00:00:00`).getTime();
+		const now = Date.now();
+		const days = Math.max(1, Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1);
+		el.textContent = String(days);
+	}
+
+	function loadVisitorStats() {
+		if (!enableVisitorStats) return;
+		const old = document.getElementById("vercount-script");
+		if (old) old.remove();
+
+		const script = document.createElement("script");
+		script.id = "vercount-script";
+		script.defer = true;
+		script.src = "https://events.vercount.one/js";
+		script.onload = () => {
+			setTimeout(() => {
+				const pvWrap = document.getElementById("busuanzi_container_site_pv");
+				const uvWrap = document.getElementById("busuanzi_container_site_uv");
+				const pvVal = document.getElementById("busuanzi_value_site_pv");
+				const uvVal = document.getElementById("busuanzi_value_site_uv");
+				if (pvWrap && pvVal && pvVal.textContent && pvVal.textContent.trim() !== "-") {
+					pvWrap.classList.remove("hidden");
+				}
+				if (uvWrap && uvVal && uvVal.textContent && uvVal.textContent.trim() !== "-") {
+					uvWrap.classList.remove("hidden");
+				}
+			}, 800);
+		};
+		document.head.appendChild(script);
+	}
+
+	updateRunningDays();
+	loadVisitorStats();
+
+	if (!window.__footerStatsHooked) {
+		window.__footerStatsHooked = true;
+		const onPageView = () => {
+			updateRunningDays();
+			loadVisitorStats();
+		};
+		if (window.swup?.hooks) {
+			window.swup.hooks.on("page:view", onPageView);
+		} else {
+			document.addEventListener("swup:enable", () => {
+				window.swup.hooks.on("page:view", onPageView);
+			});
+		}
+	}
+})();
+</script>
