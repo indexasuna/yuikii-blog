@@ -57,6 +57,18 @@ const mainPanelTop = siteConfig.banner.enable
                   src={siteConfig.banner.src} position={siteConfig.banner.position}
     >
     </ImageWrapper>
+    <!-- 柔和羽化遮罩，让横幅自然融入页面背景 -->
+    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-black/10 to-[var(--page-bg)]/90"></div>
+    <!-- 首页专属轻盈二次元欢迎标语 -->
+    <div id="banner-hero" class="pointer-events-none absolute inset-x-0 bottom-[22%] md:bottom-[26%] z-20 flex flex-col items-center justify-center px-6 text-center transition-all duration-300">
+        <div class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-wider text-white drop-shadow-[0_4px_18px_rgba(15,23,42,0.65)] mb-3">
+            {siteConfig.title}
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-black/40 dark:bg-black/55 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm md:text-base shadow-lg max-w-[90vw]">
+            <span id="banner-typewriter">我们生活的每个日常，都是连续不断发生的奇迹。</span>
+            <span class="inline-block w-[2px] h-4 bg-white/85 animate-pulse"></span>
+        </div>
+    </div>
 </div>}
 
 <!-- Main content -->
@@ -122,4 +134,72 @@ const mainPanelTop = siteConfig.banner.enable
         {!siteConfig.toc.enable && <div id="toc"></div>}
     </div>
 </div>
+
+<script is:inline>
+(() => {
+	if (window.__bannerHeroInitialized) return;
+	window.__bannerHeroInitialized = true;
+
+	const quotes = [
+		"我们生活的每个日常，都是连续不断发生的奇迹。",
+		"在晴空与微风里，记下追番、代码与小确幸。",
+		"欢迎来到 Yuikii 的晴空二次元小站 ✨",
+	];
+
+	function syncHeroVisibility(targetUrl) {
+		const hero = document.getElementById("banner-hero");
+		if (!hero) return;
+		const rawPath = targetUrl
+			? new URL(targetUrl, window.location.origin).pathname
+			: window.location.pathname;
+		const path = rawPath.replace(/\/+$/, "") || "/";
+		const isHome = path === "/";
+		hero.classList.toggle("opacity-0", !isHome);
+		hero.classList.toggle("translate-y-3", !isHome);
+	}
+
+	let qIndex = 0;
+	let charIndex = quotes[0].length;
+	let deleting = false;
+
+	function stepTypewriter() {
+		const el = document.getElementById("banner-typewriter");
+		if (!el) return;
+		const current = quotes[qIndex];
+		if (!deleting) {
+			if (charIndex < current.length) {
+				charIndex++;
+				el.textContent = current.slice(0, charIndex);
+				setTimeout(stepTypewriter, 75);
+			} else {
+				deleting = true;
+				setTimeout(stepTypewriter, 3200);
+			}
+		} else {
+			if (charIndex > 0) {
+				charIndex--;
+				el.textContent = current.slice(0, charIndex);
+				setTimeout(stepTypewriter, 35);
+			} else {
+				deleting = false;
+				qIndex = (qIndex + 1) % quotes.length;
+				setTimeout(stepTypewriter, 350);
+			}
+		}
+	}
+
+	syncHeroVisibility();
+	setTimeout(stepTypewriter, 3200);
+
+	const bindHeroSwup = () => {
+		window.swup.hooks.on("visit:start", (visit) => syncHeroVisibility(visit?.to?.url));
+		window.swup.hooks.on("page:view", () => syncHeroVisibility());
+	};
+	if (window.swup?.hooks) {
+		bindHeroSwup();
+	} else {
+		document.addEventListener("swup:enable", bindHeroSwup);
+	}
+})();
+</script>
 </Layout>

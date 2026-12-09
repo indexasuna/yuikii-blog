@@ -1,0 +1,50 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+import avatarImg from "../assets/images/anime-avatar.jpg";
+---
+
+<MainGridLayout title="页面走丢了 · 404" description="抱歉，你访问的页面迷路在了次元缝隙里">
+	<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative">
+		<div class="card-base z-10 px-6 md:px-10 py-12 relative w-full flex flex-col items-center text-center onload-animation">
+			<div class="w-24 h-24 rounded-2xl overflow-hidden shadow-md ring-2 ring-[var(--primary)]/25 mb-5">
+				<img src={avatarImg.src} alt="Yuikii" class="w-full h-full object-cover" />
+			</div>
+
+			<div class="text-6xl md:text-7xl font-black tracking-tight text-[var(--primary)]/85 mb-2">
+				404
+			</div>
+			<h1 class="text-xl md:text-2xl font-bold text-black/85 dark:text-white/85 mb-2">
+				哎呀，这页迷路在次元缝隙里了…
+			</h1>
+			<p class="text-sm text-black/55 dark:text-white/55 max-w-md mb-7 leading-relaxed">
+				可能是链接输错了，或者这篇文章搬到了别的地方。不妨先回首页逛逛，或者去看看最近的追番与碎碎念。
+			</p>
+
+			<div class="flex flex-wrap items-center justify-center gap-3">
+				<a
+					href={url("/")}
+					class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[var(--primary)] text-white text-sm font-bold hover:opacity-90 active:scale-95 transition shadow-sm"
+				>
+					<Icon name="material-symbols:home-outline-rounded" class="text-lg" />
+					<span>返回首页</span>
+				</a>
+				<a
+					href={url("/anime/")}
+					class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-black/75 dark:text-white/80 hover:text-[var(--primary)] text-sm font-bold active:scale-95 transition"
+				>
+					<Icon name="material-symbols:movie-outline-rounded" class="text-lg" />
+					<span>去逛追番</span>
+				</a>
+				<a
+					href={url("/moments/")}
+					class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-black/75 dark:text-white/80 hover:text-[var(--primary)] text-sm font-bold active:scale-95 transition"
+				>
+					<Icon name="material-symbols:chat-bubble-outline-rounded" class="text-lg" />
+					<span>看看碎碎念</span>
+				</a>
+			</div>
+		</div>
+	</div>
+</MainGridLayout>

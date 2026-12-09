@@ -7,6 +7,14 @@ import { getDefaultHue, getHue, setHue } from "@utils/setting-utils";
 let hue = getHue();
 const defaultHue = getDefaultHue();
 
+const presetColors = [
+	{ name: "晴空蓝", hue: 220, swatch: "oklch(0.68 0.14 220)" },
+	{ name: "喜多红", hue: 15, swatch: "oklch(0.66 0.17 15)" },
+	{ name: "樱花粉", hue: 345, swatch: "oklch(0.72 0.15 345)" },
+	{ name: "紫藤萝", hue: 275, swatch: "oklch(0.68 0.15 275)" },
+	{ name: "抹茶青", hue: 165, swatch: "oklch(0.66 0.13 165)" },
+];
+
 function resetHue() {
 	hue = getDefaultHue();
 }
@@ -40,6 +48,21 @@ $: if (hue || hue === 0) {
     <div class="w-full h-6 px-1 bg-[oklch(0.80_0.10_0)] dark:bg-[oklch(0.70_0.10_0)] rounded select-none">
         <input aria-label={i18n(I18nKey.themeColor)} type="range" min="0" max="360" bind:value={hue}
                class="slider" id="colorSlider" step="5" style="width: 100%">
+    </div>
+    <div class="flex items-center justify-between gap-1.5 mt-3 pt-3 border-t border-black/[0.06] dark:border-white/[0.08]">
+        {#each presetColors as preset}
+            <button
+                type="button"
+                title={preset.name}
+                on:click={() => (hue = preset.hue)}
+                class="flex-1 flex flex-col items-center gap-1 py-1.5 px-1 rounded-lg transition cursor-pointer hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                class:ring-1={hue === preset.hue}
+                class:ring-[var(--primary)]={hue === preset.hue}
+            >
+                <span class="w-4 h-4 rounded-full shadow-sm" style={`background:${preset.swatch}`}></span>
+                <span class="text-[11px] text-black/65 dark:text-white/65 whitespace-nowrap">{preset.name}</span>
+            </button>
+        {/each}
     </div>
 </div>
 

@@ -86,11 +86,13 @@ const bannerOffset =
 		<meta charset="UTF-8" />
 		<meta name="description" content={description || pageTitle}>
 		<meta name="author" content={profileConfig.name}>
+		<link rel="canonical" href={Astro.url} />
 
 		<meta property="og:site_name" content={siteConfig.title}>
 		<meta property="og:url" content={Astro.url}>
 		<meta property="og:title" content={pageTitle}>
 		<meta property="og:description" content={description || pageTitle}>
+		<meta property="og:image" content={new URL("/og-cover.jpg", Astro.site ?? Astro.url).toString()}>
 		{setOGTypeArticle ? (
         <meta property="og:type" content="article" />
         ) : (
@@ -101,6 +103,7 @@ const bannerOffset =
 		<meta property="twitter:url" content={Astro.url}>
 		<meta name="twitter:title" content={pageTitle}>
 		<meta name="twitter:description" content={description || pageTitle}>
+		<meta name="twitter:image" content={new URL("/og-cover.jpg", Astro.site ?? Astro.url).toString()}>
 
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
@@ -570,4 +573,182 @@ if (window.swup) {
 } else {
 	document.addEventListener("swup:enable", setup)
 }
+</script>
+
+<script is:inline>
+(() => {
+	if (window.__yuikiiGlobalDelegation) return;
+	window.__yuikiiGlobalDelegation = true;
+
+	async function copyTextSafely(text) {
+		if (navigator.clipboard && window.isSecureContext) {
+			try {
+				await navigator.clipboard.writeText(text);
+				return true;
+			} catch {}
+		}
+		try {
+			const ta = document.createElement("textarea");
+			ta.value = text;
+			ta.setAttribute("readonly", "");
+			ta.style.position = "fixed";
+			ta.style.opacity = "0";
+			document.body.appendChild(ta);
+			ta.select();
+			const ok = document.execCommand("copy");
+			document.body.removeChild(ta);
+			return ok;
+		} catch {
+			return false;
+		}
+	}
+
+	function setPillButtonState(btn, active) {
+		btn.classList.toggle("bg-[var(--primary)]", active);
+		btn.classList.toggle("text-white", active);
+		btn.classList.toggle("bg-black/[0.04]", !active);
+		btn.classList.toggle("dark:bg-white/[0.06]", !active);
+		btn.classList.toggle("text-black/65", !active);
+		btn.classList.toggle("dark:text-white/65", !active);
+		btn.classList.toggle("hover:text-[var(--primary)]", !active);
+	}
+
+	function applyAnimeFilters() {
+		const grid = document.getElementById("anime-grid");
+		if (!grid) return;
+		const activeBtn = document.querySelector(".anime-filter-btn[data-active='true']")
+			|| document.querySelector(".anime-filter-btn");
+		const activeStatus = activeBtn?.getAttribute("data-filter") || "全部";
+		const searchInput = document.getElementById("anime-search-input");
+		const query = (searchInput?.value || "").trim().toLowerCase();
+		const cards = grid.querySelectorAll(".anime-card");
+		const emptyEl = document.getElementById("anime-empty");
+		let visible = 0;
+
+		cards.forEach((card) => {
+			const status = card.getAttribute("data-status") || "";
+			const haystack = card.getAttribute("data-search") || "";
+			const show = (activeStatus === "全部" || status === activeStatus)
+				&& (!query || haystack.includes(query));
+			card.classList.toggle("hidden", !show);
+			if (show) visible++;
+		});
+		emptyEl?.classList.toggle("hidden", visible > 0);
+	}
+
+	document.addEventListener("click", async (event) => {
+		const target = event.target instanceof Element ? event.target : null;
+		if (!target) return;
+
+		// 1. 追番状态筛选
+		const animeBtn = target.closest(".anime-filter-btn");
+		if (animeBtn) {
+			document.querySelectorAll(".anime-filter-btn").forEach((b) => {
+				const active = b === animeBtn;
+				b.setAttribute("data-active", String(active));
+				setPillButtonState(b, active);
+			});
+			applyAnimeFilters();
+			return;
+		}
+
+		// 2. 碎碎念标签筛选
+		const momentBtn = target.closest(".moment-tag-btn");
+		if (momentBtn) {
+			const tagTarget = momentBtn.getAttribute("data-moment-tag") || "全部";
+			document.querySelectorAll(".moment-tag-btn").forEach((b) => {
+				setPillButtonState(b, b === momentBtn);
+			});
+			document.querySelectorAll(".moment-item").forEach((item) => {
+				const tag = item.getAttribute("data-tag") || "";
+				item.classList.toggle("hidden", tagTarget !== "全部" && tag !== tagTarget);
+			});
+			return;
+		}
+
+		// 3. 友链一键复制名片
+		const friendCopyBtn = target.closest("#copy-friend-card-btn");
+		if (friendCopyBtn) {
+			const payload = friendCopyBtn.getAttribute("data-copy-text") || "";
+			const label = document.getElementById("copy-friend-card-text");
+			const ok = await copyTextSafely(payload);
+			if (label) {
+				label.textContent = ok ? "名片已复制 ✓" : "复制失败";
+				setTimeout(() => { label.textContent = "一键复制名片"; }, 1800);
+			}
+			return;
+		}
+
+		// 4. 文章一键复制链接
+		const postShareBtn = target.closest("#copy-post-link-btn");
+		if (postShareBtn) {
+			const label = document.getElementById("copy-post-link-text");
+			const ok = await copyTextSafely(window.location.href);
+			if (label) {
+				label.textContent = ok ? "已复制链接 ✓" : "复制失败";
+				setTimeout(() => { label.textContent = "复制链接"; }, 1800);
+			}
+		}
+	});
+
+	document.addEventListener("input", (event) => {
+		const target = event.target instanceof Element ? event.target : null;
+		if (target && target.id === "anime-search-input") {
+			applyAnimeFilters();
+		}
+	});
+
+	// 5. Giscus 评论区全局持久化挂载与明暗主题同步
+	function getGiscusTheme() {
+		return document.documentElement.classList.contains("dark")
+			? "noborder_dark"
+			: "noborder_light";
+	}
+
+	function syncGiscusTheme() {
+		const iframe = document.querySelector("iframe.giscus-frame");
+		if (!iframe || !iframe.contentWindow) return;
+		iframe.contentWindow.postMessage(
+			{ giscus: { setConfig: { theme: getGiscusTheme() } } },
+			"https://giscus.app",
+		);
+	}
+
+	function mountGiscus() {
+		const container = document.getElementById("giscus-container");
+		if (!container || container.dataset.mounted === "true") return;
+		container.dataset.mounted = "true";
+		container.innerHTML = "";
+		const script = document.createElement("script");
+		script.src = "https://giscus.app/client.js";
+		script.async = true;
+		script.crossOrigin = "anonymous";
+		script.setAttribute("data-repo", container.dataset.repo || "");
+		script.setAttribute("data-repo-id", container.dataset.repoId || "");
+		script.setAttribute("data-category", container.dataset.category || "Announcements");
+		script.setAttribute("data-category-id", container.dataset.categoryId || "");
+		script.setAttribute("data-mapping", container.dataset.mapping || "pathname");
+		script.setAttribute("data-strict", "0");
+		script.setAttribute("data-reactions-enabled", "1");
+		script.setAttribute("data-emit-metadata", "0");
+		script.setAttribute("data-input-position", "top");
+		script.setAttribute("data-theme", getGiscusTheme());
+		script.setAttribute("data-lang", container.dataset.lang || "zh-CN");
+		script.setAttribute("data-loading", "lazy");
+		container.appendChild(script);
+	}
+
+	const themeObs = new MutationObserver(syncGiscusTheme);
+	themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+	mountGiscus();
+	const bindGlobalSwup = () => {
+		window.swup.hooks.on("page:view", mountGiscus);
+	};
+	if (window.swup?.hooks) {
+		bindGlobalSwup();
+	} else {
+		document.addEventListener("swup:enable", bindGlobalSwup);
+	}
+})();
 </script>

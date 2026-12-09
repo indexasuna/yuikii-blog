@@ -1,0 +1,35 @@
+---
+import { momentsConfig } from "@/config";
+import { url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+import WidgetLayout from "./WidgetLayout.astro";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+
+const className = Astro.props.class;
+const style = Astro.props.style;
+const latest = momentsConfig[0];
+---
+
+{latest && (
+	<WidgetLayout name="最近碎碎念" id="latest-moment" class={className} style={style}>
+		<div class="space-y-2.5">
+			<p class="text-sm text-black/75 dark:text-white/75 leading-relaxed line-clamp-4">
+				“{latest.content}”
+			</p>
+			<div class="flex items-center justify-between text-xs pt-1">
+				<span class="text-black/40 dark:text-white/40">{latest.date}</span>
+				<a
+					href={url("/moments/")}
+					class="inline-flex items-center gap-0.5 font-medium text-[var(--primary)] hover:underline"
+				>
+					<span>查看全部</span>
+					<Icon name="material-symbols:chevron-right-rounded" class="text-base" />
+				</a>
+			</div>
+		</div>
+	</WidgetLayout>
+)}

@@ -61,17 +61,29 @@ import { Icon } from "astro-icon/components";
 			</div>
 
 			<div class="rounded-2xl border border-dashed border-black/15 dark:border-white/15 p-5 bg-black/[0.015] dark:bg-white/[0.02]">
-				<h2 class="text-base font-bold text-black/85 dark:text-white/85 mb-2 flex items-center gap-2">
-					<Icon name="material-symbols:link-rounded" class="text-[var(--primary)] text-xl" />
-					交换友链 · 本站信息
-				</h2>
+				<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+					<h2 class="text-base font-bold text-black/85 dark:text-white/85 flex items-center gap-2">
+						<Icon name="material-symbols:link-rounded" class="text-[var(--primary)] text-xl" />
+						交换友链 · 本站信息
+					</h2>
+					<button
+						type="button"
+						id="copy-friend-card-btn"
+						data-copy-text={`名称：${siteConfig.title}\n地址：https://yuikii.com\n简介：${profileConfig.bio}\n头像：https://yuikii.com/favicon/kita-192.png`}
+						class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-[var(--primary)]/12 text-[var(--primary)] hover:bg-[var(--primary)]/20 transition cursor-pointer"
+					>
+						<Icon name="material-symbols:content-copy-outline-rounded" class="text-sm" />
+						<span id="copy-friend-card-text">一键复制名片</span>
+					</button>
+				</div>
 				<p class="text-xs text-black/55 dark:text-white/55 mb-3">
-					欢迎志同道合的朋友互换友链！你可以参考以下信息添加本站：
+					欢迎志同道合的朋友互换友链！你可以参考以下信息添加本站，并在任意文章评论区留言：
 				</p>
 				<ul class="text-xs md:text-sm space-y-1.5 text-black/75 dark:text-white/75 font-mono">
 					<li><span class="text-black/45 dark:text-white/45">名称：</span>{siteConfig.title}</li>
 					<li><span class="text-black/45 dark:text-white/45">地址：</span>https://yuikii.com</li>
 					<li><span class="text-black/45 dark:text-white/45">简介：</span>{profileConfig.bio}</li>
+					<li><span class="text-black/45 dark:text-white/45">头像：</span>https://yuikii.com/favicon/kita-192.png</li>
 				</ul>
 			</div>
 		</div>

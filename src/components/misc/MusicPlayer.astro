@@ -32,7 +32,7 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 		<!-- 展开的毛玻璃迷你面板 -->
 		<div
 			id="music-panel"
-			class="hidden mb-2.5 w-80 sm:w-[340px] rounded-2xl bg-white/88 dark:bg-[#1b1f27]/92 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.1] shadow-xl p-3.5 transition-all duration-200"
+			class="hidden mb-2.5 w-80 sm:w-[340px] rounded-2xl bg-white/90 dark:bg-[#181c24]/95 backdrop-blur-md border border-black/10 dark:border-white/10 shadow-xl p-3.5 transition-all duration-200"
 		>
 			<div class="flex items-center justify-between mb-2.5 px-0.5">
 				<div class="flex items-center gap-2 min-w-0">
@@ -53,12 +53,10 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 				<div class="space-y-2">
 					<iframe
 						title="Spotify 音乐播放器"
-						style="border-radius:12px"
+						class="w-full border-0 rounded-xl"
 						src={spotifyEmbedUrl}
-						width="100%"
 						height="352"
-						frameborder="0"
-						allowfullscreen=""
+						allowfullscreen
 						allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
 						loading="lazy"
 					></iframe>
@@ -71,11 +69,7 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 					<div class="rounded-xl overflow-hidden bg-black/5 dark:bg-white/5">
 						<iframe
 							title="网易云音乐歌单"
-							frameborder="no"
-							border="0"
-							marginwidth="0"
-							marginheight="0"
-							width="100%"
+							class="w-full border-0"
 							height="260"
 							src={`https://music.163.com/outchain/player?type=0&id=${encodeURIComponent(neteasePlaylistId)}&auto=0&height=240`}
 						></iframe>
@@ -125,7 +119,16 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 
 					<!-- 播放控制与音量 -->
 					<div class="flex items-center justify-between gap-2">
-						<div class="flex items-center gap-1.5">
+						<div class="flex items-center gap-1">
+							<button
+								type="button"
+								id="music-mode-btn"
+								aria-label="切换播放模式"
+								title="列表循环"
+								class="w-8 h-8 rounded-lg flex items-center justify-center text-black/55 dark:text-white/55 hover:text-[var(--primary)] hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer text-xs font-bold"
+							>
+								<span id="music-mode-label">循</span>
+							</button>
 							<button
 								type="button"
 								id="music-prev-btn"
@@ -153,7 +156,7 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 							</button>
 						</div>
 
-						<div class="flex items-center gap-1.5 flex-1 max-w-[120px]">
+						<div class="flex items-center gap-1.5 flex-1 max-w-[104px]">
 							<Icon name="material-symbols:volume-up-rounded" class="text-sm text-black/45 dark:text-white/45 shrink-0" />
 							<input
 								id="music-volume"
@@ -169,7 +172,7 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 
 					<!-- 曲目列表 -->
 					{tracks.length > 0 && (
-						<div id="music-playlist" class="max-h-36 overflow-y-auto space-y-1 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+						<div id="music-playlist" class="max-h-40 overflow-y-auto space-y-1 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
 							{tracks.map((track, idx) => (
 								<button
 									type="button"
@@ -204,7 +207,7 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 			id="music-fab"
 			aria-label="展开音乐挂件"
 			title="放学后 BGM"
-			class="group flex items-center gap-2 h-11 px-3 rounded-full bg-white/80 dark:bg-[#1b1f27]/85 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.1] shadow-lg hover:border-[var(--primary)]/50 active:scale-95 transition-all cursor-pointer"
+			class="group flex items-center gap-2 h-10 px-2.5 rounded-full bg-white/85 dark:bg-[#181c24]/90 backdrop-blur-md border border-black/10 dark:border-white/10 shadow-lg hover:border-[var(--primary)]/50 active:scale-95 transition-all cursor-pointer"
 		>
 			<span
 				id="music-fab-disc"
@@ -243,11 +246,18 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 	const fabDisc = document.getElementById("music-fab-disc");
 	const fabLabel = document.getElementById("music-fab-label");
 
-	fab?.addEventListener("click", () => {
+	fab?.addEventListener("click", (e) => {
+		e.stopPropagation();
 		panel?.classList.toggle("hidden");
 	});
 	closeBtn?.addEventListener("click", () => {
 		panel?.classList.add("hidden");
+	});
+	document.addEventListener("click", (e) => {
+		if (!panel || panel.classList.contains("hidden")) return;
+		if (e.target instanceof Node && !widget.contains(e.target)) {
+			panel.classList.add("hidden");
+		}
 	});
 
 	if (widget.dataset.externalEmbed === "true") return;
@@ -284,6 +294,8 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 	const playBtn = document.getElementById("music-play-btn");
 	const prevBtn = document.getElementById("music-prev-btn");
 	const nextBtn = document.getElementById("music-next-btn");
+	const modeBtn = document.getElementById("music-mode-btn");
+	const modeLabel = document.getElementById("music-mode-label");
 	const iconPlay = document.getElementById("music-icon-play");
 	const iconPause = document.getElementById("music-icon-pause");
 	const discCover = document.getElementById("music-disc-cover");
@@ -293,6 +305,13 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 	const durTimeEl = document.getElementById("music-time-duration");
 	const listItems = document.querySelectorAll(".music-playlist-item");
 
+	const MODES = [
+		{ id: "loop", label: "循", title: "列表循环" },
+		{ id: "single", label: "单", title: "单曲循环" },
+		{ id: "shuffle", label: "随", title: "随机播放" },
+	];
+
+	let modeIdx = 0;
 	let index = 0;
 	let playing = false;
 	let volume = 0.55;
@@ -309,11 +328,26 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 		return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 	}
 
+	function nextIndex(step) {
+		const mode = MODES[modeIdx].id;
+		if (mode === "shuffle" && playlist.length > 1) {
+			let candidate = index;
+			while (candidate === index) {
+				candidate = Math.floor(Math.random() * playlist.length);
+			}
+			return candidate;
+		}
+		return (index + step + playlist.length) % playlist.length;
+	}
+
 	function syncUI() {
 		const track = playlist[index];
+		const mode = MODES[modeIdx];
 		if (titleEl) titleEl.textContent = track.title || "未命名曲目";
 		if (artistEl) artistEl.textContent = track.artist || "Yuikii BGM";
 		if (fabLabel) fabLabel.textContent = playing ? track.title : "BGM";
+		if (modeLabel) modeLabel.textContent = mode.label;
+		if (modeBtn) modeBtn.title = `播放模式：${mode.title}`;
 		iconPlay?.classList.toggle("hidden", playing);
 		iconPause?.classList.toggle("hidden", !playing);
 		fabDisc?.classList.toggle("music-spinning", playing);
@@ -346,8 +380,13 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 			}
 		});
 		audioEl.addEventListener("ended", () => {
-			index = (index + 1) % playlist.length;
-			startPlay();
+			if (MODES[modeIdx].id === "single") {
+				audioEl.currentTime = 0;
+				audioEl.play().catch(() => {});
+			} else {
+				index = nextIndex(1);
+				startPlay();
+			}
 		});
 		return audioEl;
 	}
@@ -361,7 +400,7 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 
 	function startAmbient() {
 		stopAmbient();
-		const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+		const AudioContextCls = globalThis.AudioContext;
 		if (!AudioContextCls) return;
 		if (!audioCtx) audioCtx = new AudioContextCls();
 		if (audioCtx.state === "suspended") audioCtx.resume();
@@ -427,14 +466,19 @@ const hasExternalEmbed = Boolean(spotifyEmbedUrl || neteasePlaylistId);
 		else startPlay();
 	});
 
+	modeBtn?.addEventListener("click", () => {
+		modeIdx = (modeIdx + 1) % MODES.length;
+		syncUI();
+	});
+
 	prevBtn?.addEventListener("click", () => {
-		index = (index - 1 + playlist.length) % playlist.length;
+		index = nextIndex(-1);
 		if (playing) startPlay();
 		else syncUI();
 	});
 
 	nextBtn?.addEventListener("click", () => {
-		index = (index + 1) % playlist.length;
+		index = nextIndex(1);
 		if (playing) startPlay();
 		else syncUI();
 	});

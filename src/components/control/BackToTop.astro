@@ -2,48 +2,62 @@
 import { Icon } from "astro-icon/components";
 ---
 
-<!-- There can't be a filter on parent element, or it will break `fixed` -->
-<div class="back-to-top-wrapper hidden lg:block">
-    <div id="back-to-top-btn" class="back-to-top-btn hide flex items-center rounded-2xl overflow-hidden transition" onclick="backToTop()">
-        <button aria-label="Back to Top" class="btn-card h-[3.75rem] w-[3.75rem]">
-            <Icon name="material-symbols:keyboard-arrow-up-rounded" class="mx-auto"></Icon>
-        </button>
-    </div>
+<!-- 带圆形阅读进度环的回到顶部浮标，与左下角 BGM 按钮对称呼应 -->
+<div id="back-to-top-btn" class="back-to-top-btn hide fixed right-4 bottom-4 z-50 transition-all duration-300" onclick="backToTop()">
+    <button
+        type="button"
+        aria-label="回到顶部"
+        title="回到顶部"
+        class="relative w-10 h-10 rounded-full bg-white/85 dark:bg-[#181c24]/90 backdrop-blur-md border border-black/10 dark:border-white/10 shadow-lg flex items-center justify-center text-[var(--primary)] hover:scale-105 active:scale-95 transition cursor-pointer"
+    >
+        <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 44 44" aria-hidden="true">
+            <circle cx="22" cy="22" r="19.5" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="2.5"></circle>
+            <circle
+                id="back-to-top-ring"
+                cx="22"
+                cy="22"
+                r="19.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-dasharray="122.52"
+                stroke-dashoffset="122.52"
+            ></circle>
+        </svg>
+        <Icon name="material-symbols:keyboard-arrow-up-rounded" class="text-2xl relative z-10"></Icon>
+    </button>
 </div>
 
-<style lang="stylus">
-.back-to-top-wrapper
-    width: 3.75rem
-    height: 3.75rem
-    position: absolute
-    right: 0
-    top: 0
-    pointer-events: none
-
-.back-to-top-btn
-    color: var(--primary)
-    font-size: 2.25rem
-    font-weight: bold
-    border: none
-    position: fixed
-    bottom: 10rem
-    opacity: 1
-    cursor: pointer
-    transform: translateX(5rem)
-    pointer-events: auto
-    i
-        font-size: 1.75rem
-    &.hide
-        transform: translateX(5rem) scale(0.9)
-        opacity: 0
-        pointer-events: none
-    &:active
-      transform: translateX(5rem) scale(0.9)
-
+<style>
+.back-to-top-btn.hide {
+    opacity: 0;
+    transform: translateY(12px) scale(0.88);
+    pointer-events: none;
+}
 </style>
 
 <script is:raw is:inline>
 function backToTop() {
     window.scroll({ top: 0, behavior: 'smooth' });
 }
+
+(() => {
+    if (window.__backToTopRingInitialized) return;
+    window.__backToTopRingInitialized = true;
+
+    const CIRCUMFERENCE = 2 * Math.PI * 19.5;
+    function updateRing() {
+        const ring = document.getElementById("back-to-top-ring");
+        if (!ring) return;
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+        ring.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - progress));
+    }
+
+    window.addEventListener("scroll", updateRing, { passive: true });
+    window.addEventListener("resize", updateRing, { passive: true });
+    updateRing();
+})();
 </script>

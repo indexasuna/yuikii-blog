@@ -10,20 +10,39 @@ const statusStyle: Record<string, string> = {
 };
 
 const statuses = ["全部", "推荐", "在追", "已看"] as const;
+const countMap = {
+	全部: animeConfig.length,
+	推荐: animeConfig.filter((i) => i.status === "推荐").length,
+	在追: animeConfig.filter((i) => i.status === "在追").length,
+	已看: animeConfig.filter((i) => i.status === "已看").length,
+};
 ---
 
 <MainGridLayout title="追番与书影音" description="记录喜欢的动画、电影、书籍与音乐">
 	<div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
 		<div class="card-base z-10 px-6 md:px-9 py-6 relative w-full onload-animation">
-			<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-				<div>
-					<h1 class="text-2xl md:text-3xl font-bold text-black/90 dark:text-white/90 flex items-center gap-2.5 mb-2">
-						<span class="w-1.5 h-6 rounded-md bg-[var(--primary)] inline-block"></span>
-						追番 &amp; 书影音
-					</h1>
-					<p class="text-sm text-black/55 dark:text-white/55">
-						收藏那些带来感动与灵感的番剧、电影、书本和旋律。
-					</p>
+			<div class="flex flex-col gap-4 mb-6">
+				<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+					<div>
+						<h1 class="text-2xl md:text-3xl font-bold text-black/90 dark:text-white/90 flex items-center gap-2.5 mb-2">
+							<span class="w-1.5 h-6 rounded-md bg-[var(--primary)] inline-block"></span>
+							追番 &amp; 书影音
+						</h1>
+						<p class="text-sm text-black/55 dark:text-white/55">
+							收藏那些带来感动与灵感的番剧、电影、书本和旋律。
+						</p>
+					</div>
+
+					<div class="relative w-full sm:w-52">
+						<Icon name="material-symbols:search" class="absolute left-3 top-1/2 -translate-y-1/2 text-black/40 dark:text-white/40 text-base pointer-events-none" />
+						<input
+							id="anime-search-input"
+							type="search"
+							placeholder="搜索作品或短评..."
+							aria-label="搜索追番"
+							class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-black/80 dark:text-white/85 placeholder:text-black/40 dark:placeholder:text-white/40 border border-transparent focus:border-[var(--primary)]/50 focus:outline-none transition"
+						/>
+					</div>
 				</div>
 
 				<div id="anime-filters" class="flex flex-wrap gap-1.5">
@@ -32,13 +51,14 @@ const statuses = ["全部", "推荐", "在追", "已看"] as const;
 							type="button"
 							data-filter={st}
 							class:list={[
-								"anime-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer",
+								"anime-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5",
 								idx === 0
 									? "bg-[var(--primary)] text-white"
 									: "bg-black/[0.04] dark:bg-white/[0.06] text-black/65 dark:text-white/65 hover:text-[var(--primary)]",
 							]}
 						>
-							{st}
+							<span>{st}</span>
+							<span class="opacity-75 text-[11px]">{countMap[st]}</span>
 						</button>
 					))}
 				</div>
@@ -48,6 +68,7 @@ const statuses = ["全部", "推荐", "在追", "已看"] as const;
 				{animeConfig.map((item) => (
 					<article
 						data-status={item.status}
+						data-search={`${item.title} ${item.comment} ${item.type} ${item.year || ""}`.toLowerCase()}
 						class="anime-card group flex gap-4 p-4 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] hover:border-[var(--primary)]/40 transition-all duration-200 hover:-translate-y-0.5"
 					>
 						{item.cover && (
@@ -56,7 +77,7 @@ const statuses = ["全部", "推荐", "在追", "已看"] as const;
 								target={item.link ? "_blank" : undefined}
 								rel={item.link ? "noopener noreferrer" : undefined}
 								class:list={[
-									"w-24 sm:w-28 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/5 dark:bg-white/5 shadow-sm",
+									"self-start w-24 sm:w-28 aspect-[3/4] rounded-xl overflow-hidden shrink-0 bg-black/5 dark:bg-white/5 shadow-sm",
 									!item.link && "pointer-events-none",
 								]}
 							>
@@ -131,48 +152,10 @@ const statuses = ["全部", "推荐", "在追", "已看"] as const;
 					</article>
 				))}
 			</div>
+
+			<div id="anime-empty" class="hidden py-10 text-center text-sm text-black/45 dark:text-white/45">
+				没有找到匹配的作品，试试换个关键词吧 ~
+			</div>
 		</div>
 	</div>
 </MainGridLayout>
-
-<script is:inline>
-(() => {
-	function initAnimeFilters() {
-		const buttons = document.querySelectorAll(".anime-filter-btn");
-		const cards = document.querySelectorAll(".anime-card");
-		if (!buttons.length || !cards.length) return;
-
-		buttons.forEach((btn) => {
-			btn.onclick = () => {
-				const target = btn.getAttribute("data-filter");
-				buttons.forEach((b) => {
-					const active = b === btn;
-					b.classList.toggle("bg-[var(--primary)]", active);
-					b.classList.toggle("text-white", active);
-					b.classList.toggle("bg-black/[0.04]", !active);
-					b.classList.toggle("dark:bg-white/[0.06]", !active);
-					b.classList.toggle("text-black/65", !active);
-					b.classList.toggle("dark:text-white/65", !active);
-				});
-				cards.forEach((card) => {
-					const status = card.getAttribute("data-status");
-					const show = target === "全部" || status === target;
-					card.classList.toggle("hidden", !show);
-				});
-			};
-		});
-	}
-
-	initAnimeFilters();
-	if (!window.__animeFilterHooked) {
-		window.__animeFilterHooked = true;
-		if (window.swup?.hooks) {
-			window.swup.hooks.on("page:view", initAnimeFilters);
-		} else {
-			document.addEventListener("swup:enable", () => {
-				window.swup.hooks.on("page:view", initAnimeFilters);
-			});
-		}
-	}
-})();
-</script>
