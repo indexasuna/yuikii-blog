@@ -3,7 +3,10 @@ import { profileConfig, siteStatsConfig } from "../config";
 import { url } from "../utils/url-utils";
 
 const currentYear = new Date().getFullYear();
-const launchDate = siteStatsConfig.launchDate;
+// Use the site's UTC+8 calendar, regardless of the visitor's timezone.
+const dayMs = 86_400_000;
+const launchAt = Date.parse(`${siteStatsConfig.launchDate}T00:00:00+08:00`);
+const initialRunningDays = Math.max(1, Math.floor((Date.now() - launchAt) / dayMs) + 1);
 ---
 
 <div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div>
@@ -11,7 +14,7 @@ const launchDate = siteStatsConfig.launchDate;
     <div class="transition text-50 text-sm text-center space-y-1.5">
         <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-black/50 dark:text-white/50">
             <span>
-                本站已平稳运行 <strong id="site-running-days" class="text-[var(--primary)] font-semibold">1</strong> 天
+                本站已平稳运行 <strong id="site-running-days" class="text-[var(--primary)] font-semibold">{initialRunningDays}</strong> 天
             </span>
             {siteStatsConfig.enableVisitorStats && (
                 <>
@@ -35,15 +38,25 @@ const launchDate = siteStatsConfig.launchDate;
     </div>
 </div>
 
-<script is:inline define:vars={{ launchDate, enableVisitorStats: siteStatsConfig.enableVisitorStats }}>
+<script is:inline define:vars={{ launchAt, dayMs, enableVisitorStats: siteStatsConfig.enableVisitorStats }}>
 (() => {
 	function updateRunningDays() {
 		const el = document.getElementById("site-running-days");
 		if (!el) return;
-		const start = new Date(`${launchDate}T00:00:00`).getTime();
-		const now = Date.now();
-		const days = Math.max(1, Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1);
+		const days = Math.max(1, Math.floor((Date.now() - launchAt) / dayMs) + 1);
 		el.textContent = String(days);
+	}
+
+	// Keep one timer across client-side navigation. Recheck when a suspended tab returns.
+	function scheduleRunningDays() {
+		window.clearTimeout(window.__siteRunningDaysTimer);
+		updateRunningDays();
+		const sinceLaunch = Date.now() - launchAt;
+		const sinceMidnight = ((sinceLaunch % dayMs) + dayMs) % dayMs;
+		window.__siteRunningDaysTimer = window.setTimeout(
+			scheduleRunningDays,
+			dayMs - sinceMidnight + 50,
+		);
 	}
 
 	function loadVisitorStats() {
@@ -72,11 +85,15 @@ const launchDate = siteStatsConfig.launchDate;
 		document.head.appendChild(script);
 	}
 
-	updateRunningDays();
+	scheduleRunningDays();
 	loadVisitorStats();
 
 	if (!window.__footerStatsHooked) {
 		window.__footerStatsHooked = true;
+		window.addEventListener("pageshow", scheduleRunningDays);
+		document.addEventListener("visibilitychange", () => {
+			if (document.visibilityState === "visible") scheduleRunningDays();
+		});
 		const onPageView = () => {
 			updateRunningDays();
 			loadVisitorStats();
