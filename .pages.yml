@@ -34,7 +34,7 @@ content:
         label: 封面图（可选）
         type: image
       - name: draft
-        label: 设为草稿（不公开）
+        label: 设为草稿（不在网站展示）
         type: boolean
         default: false
       - name: body
