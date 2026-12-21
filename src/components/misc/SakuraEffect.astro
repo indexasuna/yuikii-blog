@@ -30,6 +30,9 @@
 	let width = (canvas.width = window.innerWidth);
 	let height = (canvas.height = window.innerHeight);
 	let rafId = null;
+	let lastTime = null;
+	const FRAME_MS = 1000 / 60;
+	const MAX_STEP_MS = 50;
 
 	const PETAL_COUNT = width < 768 ? 10 : 16;
 
@@ -96,21 +99,25 @@
 		ctx.restore();
 	}
 
-	function tick() {
+	function tick(now) {
 		if (!isRunning || document.hidden) {
 			rafId = null;
+			lastTime = null;
 			return;
 		}
+		// Keep the original 60 fps pace, without catching up after a pause.
+		const step = lastTime === null ? 0 : Math.min(now - lastTime, MAX_STEP_MS) / FRAME_MS;
+		lastTime = now;
 		ctx.clearRect(0, 0, width, height);
 		const isDark = document.documentElement.classList.contains("dark");
 
 		for (let i = 0; i < petals.length; i++) {
 			const p = petals[i];
-			p.swayPhase += p.swaySpeed;
-			p.x += p.speedX + Math.sin(p.swayPhase) * p.swayAmp;
-			p.y += p.speedY;
-			p.angle += p.spin;
-			p.flip += p.flipSpeed;
+			p.swayPhase += p.swaySpeed * step;
+			p.x += (p.speedX + Math.sin(p.swayPhase) * p.swayAmp) * step;
+			p.y += p.speedY * step;
+			p.angle += p.spin * step;
+			p.flip += p.flipSpeed * step;
 
 			if (p.y > height + 24 || p.x < -30) {
 				petals[i] = createPetal(false);
@@ -134,6 +141,7 @@
 	}
 
 	function applyState() {
+		if (!isRunning) lastTime = null;
 		canvas.style.opacity = isRunning ? "1" : "0";
 		updateButtonState();
 		if (isRunning && !rafId && !document.hidden) {
@@ -157,7 +165,11 @@
 	});
 
 	document.addEventListener("visibilitychange", () => {
-		if (!document.hidden && isRunning && !rafId) {
+		lastTime = null;
+		if (document.hidden && rafId) {
+			cancelAnimationFrame(rafId);
+			rafId = null;
+		} else if (!document.hidden && isRunning && !rafId) {
 			rafId = requestAnimationFrame(tick);
 		}
 	});
